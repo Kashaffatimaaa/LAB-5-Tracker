@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Expense Tracker — Dream Dashboard</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --glass-bg: rgba(255,255,255,0.12);
+      --accent1: #ff9ccf; /* baby pink */
+      --accent2: #b78cff; /* purple */
+      --text-dark: #2b0033;
+      --muted: rgba(255,255,255,0.7);
+    }
+
+    *{box-sizing: border-box}
+    html,body{height:100%;margin:0;font-family:"Poppins",sans-serif;}
+
+    /* Full-screen background image (cover) */
+    body{
+      background: url("https://i.pinimg.com/736x/76/a1/c5/76a1c55f6665b22df559d4d72682cf59.jpg") center right / cover no-repeat fixed;
+      display:flex;
+      align-items:stretch;
+      color:var(--text-dark);
+    }
+
+    /* Left-side panel that holds everything (glass) */
+    .left-panel{
+      width:48%;
+      min-width:360px;
+      padding:28px;
+      backdrop-filter: blur(10px) saturate(120%);
+      background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.10));
+      border-right: 1px solid rgba(255,255,255,0.06);
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      align-self:stretch;
+    }
+
+    /* Header */
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+    .logo {
+      width:56px; height:56px; border-radius:12px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      box-shadow: 0 6px 18px rgba(183,140,255,0.28), 0 2px 8px rgba(255,156,207,0.12);
+      display:flex; align-items:center; justify-content:center;
+      color:white; font-weight:700; font-size:20px;
+    }
+    h1{
+      margin:0;font-size:20px;color:var(--muted);
+      letter-spacing:0.2px;
+    }
+    p.sub {
+      margin:0;color:rgba(255,255,255,0.7); font-size:13px;
+    }
+
+    /* Layout: two columns inside left panel (form left, table right) */
+    .content {
+      display:flex;
+      gap:18px;
+      align-items:flex-start;
+    }
+
+    /* Form card (left column inside panel) */
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border-radius:14px;
+      padding:18px;
+      width:42%;
+      min-width:260px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    label{display:block;font-size:13px;color:rgba(255,255,255,0.85);margin-bottom:6px;font-weight:600}
+    input[type="text"], input[type="number"], select {
+      width:100%; padding:10px 12px; border-radius:10px; border:none; outline:none;
+      font-size:14px; color:var(--text-dark);
+      background:rgba(255,255,255,0.95);
+      transition: box-shadow .18s ease, transform .12s ease;
+    }
+    input::placeholder{color:#9b8aa8}
+
+    input:focus, select:focus {
+      box-shadow: 0 6px 20px rgba(183,140,255,0.16), 0 0 6px rgba(255,156,207,0.08);
+      transform: translateY(-1px);
+    }
+
+    /* Buttons */
+    .btn {
+      display:inline-block; padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer;
+      border:none; color:white; background:linear-gradient(90deg,var(--accent1),var(--accent2));
+      box-shadow: 0 8px 18px rgba(183,140,255,0.18);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:active { transform: translateY(1px) }
+    .btn.ghost { background: transparent; color:var(--muted); box-shadow:none; border:1px solid rgba(255,255,255,0.06) }
+
+    /* Right: table card */
+    .table-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border-radius:14px;
+      padding:14px;
+      width:58%;
+      min-width:420px;
+      max-height:520px;
+      overflow:auto;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Small controls row */
+    .controls-row {
+      display:flex; gap:8px; align-items:center; margin-bottom:10px;
+      justify-content:flex-end;
+    }
+
+    .controls-row .left {
+      margin-right:auto; color:rgba(255,255,255,0.75); font-size:13px;
+    }
+
+    table {
+      width:100%; border-collapse:collapse; font-size:14px; color:var(--text-dark);
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96));
+      border-radius:8px; overflow:hidden;
+    }
+    thead th {
+      background: linear-gradient(90deg, rgba(255,156,207,0.12), rgba(183,140,255,0.12));
+      padding:10px; text-align:left; font-weight:700; font-size:13px; color:var(--text-dark);
+    }
+    tbody td { padding:10px; border-bottom:1px solid rgba(0,0,0,0.06); color:var(--text-dark) }
+
+    /* Delete btn in table */
+    .del {
+      background:linear-gradient(90deg,#ff7d8a,#ff9bbf); border:none; color:white; padding:6px 8px; border-radius:8px;
+      cursor:pointer; font-weight:700; transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .del:hover { transform:translateY(-3px); box-shadow: 0 8px 20px rgba(255,120,160,0.18) }
+
+    /* Totals */
+    .summary {
+      margin-top:12px; display:flex; justify-content:space-between; align-items:center;
+      gap:10px;
+    }
+    .total {
+      font-size:18px; font-weight:700; color:var(--muted);
+      background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      padding:8px 12px; border-radius:10px;
+    }
+
+    /* invalid field styling */
+    .invalid {
+      border: 2px solid rgba(255,120,120,0.95) !important;
+      box-shadow: 0 6px 18px rgba(255,120,120,0.12) !important;
+    }
+
+    /* small screens: stack content */
+    @media (max-width: 920px) {
+      .left-panel{ width:100%; padding:20px; }
+      .content{flex-direction:column;}
+      .card, .table-card { width:100%; min-width:unset; }
+      body { background-position: center right; }
+    }
+
+    /* subtle entry animations */
+    .fade-in { animation: fadeUp .28s ease both; }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(6px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="left-panel fade-in">
+    <div class="brand">
+      <div class="logo">ET</div>
+      <div>
+        <h1>Expense Tracker</h1>
+        <p class="sub">Log expenses • filter • calculate total</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- LEFT: FORM CARD -->
+      <div class="card" id="formCard">
+        <form id="expenseForm" onsubmit="return false;">
+          <label for="desc">Description</label>
+          <input id="desc" type="text" placeholder="e.g., Groceries, Bus fare" />
+
+          <label for="amt">Amount (PKR)</label>
+          <input id="amt" type="number" placeholder="e.g., 1500" />
+
+          <label for="cat">Category</label>
+          <select id="cat">
+            <option value="">-- choose category --</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <button class="btn" id="addBtn" type="button">Add Expense</button>
+            <button class="btn ghost" id="resetBtn" type="button">Reset All</button>
+          </div>
+
+          <div id="feedback" style="margin-top:12px; font-weight:600;"></div>
+        </form>
+      </div>
+
+      <!-- RIGHT: TABLE CARD -->
+      <div class="table-card">
+        <div class="controls-row">
+          <div class="left">Filter by category:</div>
+          <select id="filterCategory" style="padding:8px;border-radius:8px;border:none;outline:none;">
+            <option value="All">All</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <table id="expenseTable">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Amount (PKR)</th>
+              <th>Category</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- rows inserted dynamically -->
+          </tbody>
+        </table>
+
+        <div class="summary">
+          <div style="color:rgba(0,0,0,0.6)">Entries: <span id="count">0</span></div>
+          <div class="total">Total: PKR <span id="total">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Expense Constructor & Prototype ---------- */
+    function Expense(desc, amount, category) {
+      this.desc = desc;
+      this.amount = amount;
+      this.category = category;
+      this.id = 'e' + (new Date()).getTime() + Math.floor(Math.random()*1000);
+    }
+
+    // prototype helper to format (could be expanded)
+    Expense.prototype.toRowData = function() {
+      return {
+        desc: this.desc,
+        amount: this.amount,
+        category: this.category,
+        id: this.id
+      };
+    };
+
+    /* ---------- Data store ---------- */
+    var expenses = [];
+
+    /* ---------- Cached DOM ---------- */
+    var descIn = document.getElementById('desc');
+    var amtIn = document.getElementById('amt');
+    var catIn = document.getElementById('cat');
+    var addBtn = document.getElementById('addBtn');
+    var resetBtn = document.getElementById('resetBtn');
+    var tableBody = document.getElementById('tableBody');
+    var totalEl = document.getElementById('total');
+    var countEl = document.getElementById('count');
+    var feedback = document.getElementById('feedback');
+    var filterCategory = document.getElementById('filterCategory');
+
+    /* ---------- Event handlers ---------- */
+    addBtn.addEventListener('click', function() {
+      try {
+        // validate inputs; throws on error
+        var desc = descIn.value.trim();
+        var amt = amtIn.value.trim();
+        var cat = catIn.value;
+
+        // clear previous invalid classes
+        descIn.classList.remove('invalid');
+        amtIn.classList.remove('invalid');
+        catIn.classList.remove('invalid');
+        feedback.innerHTML = '';
+
+        // validation with try/catch custom errors
+        if (!desc) {
+          descIn.classList.add('invalid');
+          throw new Error("Description can't be empty.");
+        }
+        if (!amt || isNaN(amt) || Number(amt) <= 0) {
+          amtIn.classList.add('invalid');
+          throw new Error("Amount must be a positive number.");
+        }
+        if (!cat) {
+          catIn.classList.add('invalid');
+          throw new Error("Please choose a category.");
+        }
+
+        // create and store new expense
+        var expense = new Expense(desc, Number(amt), cat);
+        expenses.push(expense);
+
+        // update UI
+        appendRow(expense);
+        updateSummary();
+
+        // subtle success feedback and clear form
+        feedback.style.color = 'rgba(0,0,0,0.7)';
+        feedback.innerText = 'Added ✓';
+        setTimeout(function(){ feedback.innerText = ''; }, 1200);
+
+        // reset inputs (but keep category if you like; here we clear all)
+        descIn.value = '';
+        amtIn.value = '';
+        catIn.value = '';
+
+        // if a filter is active other than All, reapply filter to show consistent list
+        renderTable();
+
+      } catch (err) {
+        // show error text in feedback area (already highlighted field)
+        feedback.style.color = '#ff9aa2';
+        feedback.innerText = '⚠ ' + err.message;
+      }
+    });
+
+    // Delete handler (event delegation)
+    tableBody.addEventListener('click', function(e) {
+      if (e.target && e.target.classList.contains('del')) {
+        var id = e.target.getAttribute('data-id');
+        removeExpenseById(id);
+      }
+    });
+
+    // Reset all data
+    resetBtn.addEventListener('click', function() {
+      expenses = [];
+      renderTable();
+      updateSummary();
+      feedback.style.color = 'rgba(0,0,0,0.7)';
+      feedback.innerText = 'All cleared';
+      setTimeout(function(){ feedback.innerText = ''; }, 900);
+    });
+
+    // Filter change
+    filterCategory.addEventListener('change', function() {
+      renderTable();
+      updateSummary();
+    });
+
+    /* ---------- UI / DOM functions ---------- */
+
+    // append a single row (keeps table sorted insertion order)
+    function appendRow(expense) {
+      // create row element
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-id', expense.id);
+      tr.className = 'fade-in';
+
+      var tdDesc = document.createElement('td');
+      tdDesc.textContent = expense.desc;
+      var tdAmt = document.createElement('td');
+      tdAmt.textContent = expense.amount.toLocaleString();
+      var tdCat = document.createElement('td');
+      tdCat.textContent = expense.category;
+
+      var tdAct = document.createElement('td');
+      var btn = document.createElement('button');
+      btn.className = 'del';
+      btn.setAttribute('data-id', expense.id);
+      btn.textContent = 'Delete';
+      tdAct.appendChild(btn);
+
+      tr.appendChild(tdDesc);
+      tr.appendChild(tdAmt);
+      tr.appendChild(tdCat);
+      tr.appendChild(tdAct);
+
+      tableBody.appendChild(tr);
+    }
+
+    // removes an expense by id and re-renders
+    function removeExpenseById(id) {
+      // remove from array
+      expenses = expenses.filter(function(e){ return e.id !== id; });
+      // remove row from DOM
+      var row = tableBody.querySelector('tr[data-id="'+id+'"]');
+      if (row) row.parentNode.removeChild(row);
+      updateSummary();
+    }
+
+    // render whole table obeying filter
+    function renderTable() {
+      var filter = filterCategory.value;
+      // clear table
+      tableBody.innerHTML = '';
+      // loop through expenses and append rows for matching filter
+      for (var i = 0; i < expenses.length; i++) {
+        var e = expenses[i];
+        if (filter === 'All' || e.category === filter) {
+          appendRow(e);
+        }
+      }
+    }
+
+    // calculate and update total and count
+    function updateSummary() {
+      var filter = filterCategory.value;
+      var total = 0;
+      var count = 0;
+      for (var i = 0; i < expenses.length; i++) {
+        var e = expenses[i];
+        if (filter === 'All' || e.category === filter) {
+          total += Number(e.amount);
+          count++;
+        }
+      }
+      totalEl.textContent = total.toLocaleString();
+      countEl.textContent = count;
+    }
+
+    /* initialize: if you want some demo items (comment out in final) */
+    // demoPopulate();
+
+    function demoPopulate(){
+      var d1 = new Expense('Groceries', 2200, 'Food');
+      var d2 = new Expense('Metro Card', 150, 'Transport');
+      var d3 = new Expense('Movie', 800, 'Entertainment');
+      expenses.push(d1,d2,d3);
+      renderTable();
+      updateSummary();
+    }
+
+    // ensure table & summary reflect initial state
+    renderTable();
+    updateSummary();
+  </script>
+</body>
+</html>
